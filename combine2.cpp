@@ -1,7 +1,7 @@
 #include<iostream>
 using namespace std;
 int main(){
-    cout<<"Hello";
     cout<<"World";
+    cout<<"Hello Hi";
     return 0;
 }
