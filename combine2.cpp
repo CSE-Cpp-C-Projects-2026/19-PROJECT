@@ -81,6 +81,62 @@ class Product{
         cout << endl;
     }
 };
+    void printProductHeader() {
+    cout << left << setw(6) << "ID" << setw(20) << "Name" << setw(14) << "Category"
+         << right << setw(9) << "Price" << setw(9) << "Cost" << setw(7) << "Qty"
+         << setw(9) << "Reorder" << endl;
+    cout << string(74, '-') << endl;
+}
+
+vector<Product> products;
+
+Product* findProduct(int id) {
+    for (int i = 0; i < products.size(); i++) {
+        if (products[i].getProductID() == id) return &products[i];
+    }
+    return NULL;
+}
+class Transaction {
+protected:
+    int id;
+    string date;      
+    string status;   
+
+public:
+    Transaction(int id, string date, string status) {
+        this->id = id;
+        this->date = date;
+        this->status = status;
+    }
+    virtual ~Transaction() {}
+
+    int getId()        { return id; }
+    string getDate()   { return date; }
+    string getStatus() { return status; }
+    void setStatus(string s) { status = s; }     
+
+    virtual void process() = 0;    
+    virtual void display() {
+        cout << "#" << id << "  " << date << "  " << status << endl;
+    }
+};
+class Report {
+private:
+    string reportType;
+    string reportDate;
+
+public:
+    Report(string reportDate) {
+        this->reportType = "";
+        this->reportDate = reportDate;
+    }
+    void generateSalesReport();
+    void generatePurchaseReport();
+    void generateLowStockReport();
+    void generateStockValuation();
+    void generateStockReport();    
+    void generateProfitReport();
+};
 int main(){
     
 }
