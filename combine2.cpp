@@ -101,7 +101,6 @@ protected:
     int id;
     string date;      
     string status;   
-
 public:
     Transaction(int id, string date, string status) {
         this->id = id;
@@ -109,7 +108,6 @@ public:
         this->status = status;
     }
     virtual ~Transaction() {}
-
     int getId()        { return id; }
     string getDate()   { return date; }
     string getStatus() { return status; }
@@ -137,6 +135,104 @@ public:
     void generateStockReport();    
     void generateProfitReport();
 };
+int readInt(string prompt, int minVal, int maxVal) {
+    int x;
+    while (true) {
+        cout << prompt;
+        if (cin >> x) {
+            cin.ignore(1000, '\n');
+            if (x >= minVal && x <= maxVal) return x;
+            cout << "Error: enter a number from " << minVal << " to " << maxVal << "." << endl;
+        } else {
+            if (cin.eof()) exit(0);
+            cout << "Error: that is not a whole number." << endl;
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+    }
+}
+double readDouble(string prompt, double minVal, double maxVal) {
+    double x;
+    while (true) {
+        cout << prompt;
+        if (cin >> x) {
+            cin.ignore(1000, '\n');
+            if (x >= minVal && x <= maxVal) return x;
+            cout << "Error: enter a value from " << minVal << " to " << maxVal << "." << endl;
+        } else {
+            if (cin.eof()) exit(0);
+            cout << "Error: that is not a number." << endl;
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+    }
+}
+string readString(string prompt) {
+    string s;
+    while (true) {
+        cout << prompt;
+        if (!getline(cin, s)) exit(0);
+        if (s == "") {
+            cout << "Error: this field cannot be blank." << endl;
+        } else if (s.find('|') != string::npos) {
+            cout << "Error: the character | is not allowed." << endl;
+        } else {
+            return s;
+        }
+    }
+}
+bool isValidDate(string d) {
+    if (d.size() != 10 || d[2] != '-' || d[5] != '-') return false;
+    for (int i = 0; i < 10; i++) {
+        if (i == 2 || i == 5) continue;
+        if (d[i] < '0' || d[i] > '9') return false;
+    }
+    int day = stoi(d.substr(0, 2));
+    int month = stoi(d.substr(3, 2));
+    int year = stoi(d.substr(6, 4));
+    return day >= 1 && day <= 31 && month >= 1 && month <= 12 &&
+           year >= 2000 && year <= 2100;
+}
+string readDate(string prompt) {
+    string s;
+    while (true) {
+        cout << prompt << " (DD-MM-YYYY): ";
+        if (!getline(cin, s)) exit(0);
+        if (isValidDate(s)) return s;
+        cout << "Error: invalid date. Example: 27-11-2026" << endl;
+    }
+}
+int dateKey(string d) {
+    return stoi(d.substr(6, 4)) * 10000 + stoi(d.substr(3, 2)) * 100 + stoi(d.substr(0, 2));
+}
+bool confirm(string prompt) {
+    string s;
+    while (true) {
+        cout << prompt << " (y/n): ";
+        if (!getline(cin, s)) exit(0);
+        if (s == "y" || s == "Y") return true;
+        if (s == "n" || s == "N") return false;
+        cout << "Error: type y or n." << endl;
+    }
+}
+bool isDigits(string s) {
+    if (s == "") return false;
+    for (int i = 0; i < s.size(); i++) {
+        if (s[i] < '0' || s[i] > '9') return false;
+    }
+    return true;
+}
+void runWithRetry(void (*action)()) {
+    while (true) {
+        try {
+            action();
+            return;
+        } catch (exception& e) {
+            cout << "Error: " << e.what() << endl;
+            if (!confirm("Try again?")) return;
+        }
+    }
+}
 int main(){
     
 }
