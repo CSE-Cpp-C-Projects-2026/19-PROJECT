@@ -233,6 +233,38 @@ void runWithRetry(void (*action)()) {
         }
     }
 }
+vector<string> splitLine(string line) {
+    vector<string> parts;
+    string part = "";
+    for (int i = 0; i < line.size(); i++) {
+        if (line[i] == '|') {
+            parts.push_back(part);
+            part = "";
+        } else {
+            part += line[i];
+        }
+    }
+    parts.push_back(part);
+    return parts;
+}
+bool readLines(string filename, vector<string>& lines) {
+    ifstream in(filename);
+    if (!in) {
+        cout << "Note: " << filename << " not found (skipped)." << endl;
+        return false;
+    }
+    string line;
+    while (getline(in, line)) {
+        if (line != "") lines.push_back(line);
+    }
+    return true;
+}
+void loadSampleProducts() {
+    products.push_back(Product(101, "Pen",      "Stationery", 10, 6, 50, 10, 1));
+    products.push_back(Product(102, "Notebook", "Stationery", 45, 30, 8, 10, 1));
+    products.push_back(Product(103, "Rice 1kg", "Grocery",    60, 48, 100, 20, 2));
+    products.push_back(Product(104, "Tea 250g", "Grocery",    120, 95, 5, 15, 2));
+}
 int main(){
     
 }
