@@ -1,5 +1,6 @@
 #include<iostream>
 #include<fstream>
+#include<vector>
 using namespace std;
 class supplier{
     private:
@@ -18,10 +19,18 @@ class supplier{
             this->phone=phone;
             this->address=address;
         }
-        int getsupplierID(){return supplierID;}
-        int getName(){return name;}
-        int getPhone(){return phone;}
-        int getAddress(){return address;}
+        int getsupplierID(){
+            return supplierID;
+        }
+        string getName(){
+            return name;
+        }
+        string getPhone(){
+            return phone;
+        }
+        string getAddress(){
+            return address;
+        }
         void addSupplier(vector<Supplier> &list){
             for(int i=0;i<list.size();i++){
                 if(list[i].supplierID==this->supplierID)
@@ -53,3 +62,131 @@ Supplier* findSupplier(int id){
     }
     return nullptr;
 }
+
+class PurchaseItem{
+    private:
+        int productID;
+        int quanity;
+        double unitCost;
+    public:
+        PurchaseItem(int productID,int quanity,double unitCost){
+            if(productID<=0)
+                throw runtime_error("Product ID should be positive");
+            if(quanity<=0)
+                throw runtime_error("Quanity should be positive");
+            if(unitCost<0)
+                throw runtime_error("Unit cost cannot be negative");
+            this->productID=productID;
+            this->quanity=quanity;
+            this->unitCost=unitCost;
+        }
+        int getProductID(){
+            return productID;
+        }
+        int getQuanity(){
+            return quanity;
+        }
+        double getUnitCost(){
+            return unitCost;
+        }
+        double calculateSubtotal(){
+            return quanity*unitCost;}
+};
+class Purchase:public Transaction{
+    int supplierID;
+    string expectedDate;
+    string receivedDate;
+    vector<PurchaseItem> items;
+    public:
+        Purchase(int purchaseID,string orderDate,string expectedDate,int supplierID):Transaction(purchaseID,orderDate,"Pending"){
+        this->supplierID=supplierID;
+        this->expectedDate=expectedDate;
+        this->receivedDate="";
+    }
+
+    int getSupplierID(){
+        return supplierID;
+    }
+    string getExpectedDate(){
+        return expectedDate; 
+    }
+    string getReceivedDate(){ 
+        return receivedDate; 
+    }
+    void setReceivedDate(string d){ 
+        receivedDate = d; 
+    }       // used when loading from file
+    vector<PurchaseItem>& getItems(){
+        return items;
+    }
+
+    void addItem(int productID, int quantity, double unitCost){
+        if(findProduct(productID) == NULL)
+            throw runtime_error("Product not found.");
+        items.push_back(PurchaseItem(productID, quantity, unitCost));
+    }
+    void loadItem(int productID, int quantity, double unitCost) {
+        items.push_back(PurchaseItem(productID, quantity, unitCost));
+    }
+
+    double calculateTotal(){
+        double total = 0;
+        for (int i = 0; i < items.size(); i++) total += items[i].calculateSubtotal();
+        return total;
+    }
+    void createPurchase(vector<Purchase>& list){
+        if(items.size() == 0)
+            throw runtime_error("A purchase needs at least one item.");
+        if(findSupplier(supplierID) == NULL)
+            throw runtime_error("Supplier not found.");
+        for(int i = 0; i < list.size(); i++){
+            if (list[i].id == id)
+                throw runtime_error("Purchase ID already exists.");
+        }
+        list.push_back(*this);
+    }
+    void process(){
+        if(status != "Pending") 
+            throw runtime_error("Only a pending purchase can be received.");
+        for(int i = 0; i < items.size(); i++){
+            if(findProduct(items[i].getProductID()) == NULL)
+                throw runtime_error("Product not found.");
+        }
+        for(int i = 0; i < items.size(); i++){
+            findProduct(items[i].getProductID())->addStock(items[i].getQuantity());
+        }
+        status = "Received";
+    }
+
+    void recordReceipt(string date){
+        process();
+        receivedDate = date;
+    }
+
+    void cancelPurchase(){
+        if(status != "Pending")
+            throw runtime_error("Only a pending purchase can be cancelled.");
+        status = "Cancelled";
+    }
+
+    void display(){
+        cout<< "Purchase #" << id << "  ordered " << date << "  expected " << expectedDate
+             << "  received " << (receivedDate == "" ? "-" : receivedDate)
+             << "  [" << status << "]  supplier " << supplierID << endl;
+        for(int i = 0; i < items.size(); i++){
+            cout<< "   product " << items[i].getProductID() << "  x" << items[i].getQuantity()
+                 << "  @ " << items[i].getUnitCost() << endl;
+        }
+        cout<< "   Total: " << fixed << setprecision(2) << calculateTotal() << endl;
+    }
+};
+vector<Purchase> purchases;
+
+Purchase* findPurchase(int id){
+    for(int i = 0; i < purchases.size(); i++){
+        if (purchases[i].getId() == id)
+            return &purchases[i];
+    }
+    return NULL;
+}
+};
