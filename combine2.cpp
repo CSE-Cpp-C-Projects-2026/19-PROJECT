@@ -453,6 +453,28 @@ Purchase* findPurchase(int id){
     return NULL;
 }
 };
+
 int main(){
-    
+     cout << "===== SMALL BUSINESS INVENTORY & SALES MANAGEMENT SYSTEM =====" << endl;
+    currentDate = readDate("Enter today's date");
+    loadAll();
+
+    if (products.size() == 0) {
+        loadSampleProducts();
+        cout << "(Sample products loaded for testing)" << endl;
+    }
+    if (suppliers.size() == 0) loadSampleSuppliers();
+
+    cout << endl << "Login as:" << endl;
+    cout << "1. Shop owner" << endl;
+    cout << "2. Staff" << endl;
+    cout << "0. Exit" << endl;
+    int role = readInt("Choice: ", 0, 2);
+
+    if (role == 1) ownerMenu();
+    else if (role == 2) staffMenu();
+
+    if (role != 0) saveAll();
+    cout << "Goodbye!" << endl;
+    return 0;
 }
