@@ -18,10 +18,12 @@ class Product{
      int supplierID;
     public:
       Product(int productID,string name,string category,double unitPrice,double costPrice,int quantity,int reorderLevel,int supplierID){
-        if(productID<=0) throw runtime_error("Product ID must be positive you know 1,2,3,4.. blah blah");
-        if(name== ""||category=="") throw runtime_error("Name and Category must be filled and cant be left blank fill itt...");
-        if(unitPrice<=0||costPrice<=0) throw runtime_error("Cost price and unit price cant be negative or zero try again...");
-        if(quantity<0||reorderLevel<0) throw runtime_error("BRUH!!!! IT CANT BE NEGATIVEEEE WE ARENT IN SUCH A DOWNFALLLLL!!!");
+       if (productID <= 0) throw runtime_error("Product ID must be positive.");
+        if (name == "" || category == "") throw runtime_error("Name and category cannot be blank.");
+        if (name.size() > 29) throw runtime_error("Name is too long (maximum 29 characters).");
+        if (category.size() > 19) throw runtime_error("Category is too long (maximum 19 characters).");
+        if (unitPrice < 0 || costPrice < 0) throw runtime_error("Price cannot be negative.");
+        if (quantity < 0 || reorderLevel < 0) throw runtime_error("Quantity cannot be negative.");
         this->productID=productID;
         this->name=name;
         this->category=category;
@@ -43,14 +45,16 @@ class Product{
        void addProduct(vector<Product>& list) {
         for (int i = 0; i < list.size(); i++) {
             if (list[i].productID == productID)
-                throw runtime_error("Product ID " + to_string(productID) + " already exists try again a new one.");
+                throw runtime_error("Product ID " + to_string(productID) + " already exists .");
         }
         list.push_back(*this);
     }
     void updateProduct(string newName,string newCategory,double newPrice ,double newCost,int newReorderLevel){
-        if(newName ==""||newCategory=="") throw runtime_error("New name and new category cant be negative");
-        if(newName>40) throw runtime_error("The name is too long max 40 characters");
-        if(newCost<0||newReoderLevel<0||newPrice<)throw runtime_error("Cant be zero or negative BURHHHH!!!!");
+         if (newName == "" || newCategory == "") throw runtime_error("Name and category cannot be blank.");
+        if (newName.size() > 29) throw runtime_error("Name is too long (maximum 29 characters).");
+        if (newCategory.size() > 19) throw runtime_error("Category is too long (maximum 19 characters).");
+        if (newPrice < 0 || newCost < 0) throw runtime_error("Price cannot be negative.");
+        if (newReorderLevel < 0) throw runtime_error("Reorder level cannot be negative.");
         name=newName;
         category=newCategory;
         unitPrice=newPrice;
