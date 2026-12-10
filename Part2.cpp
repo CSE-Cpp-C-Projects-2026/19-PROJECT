@@ -239,3 +239,32 @@ public:
     }
 };
 vector<StockAdjustment> adjustments;
+//Reports
+void Report::generatePurchaseReport(){
+    reportType="Purchase";
+    cout<<endl<<"--- Purchase report ("<<reportDate<<") ---"<<endl;
+    if(purchases.size()==0){
+        cout<<"No purchases recorded."<<endl;
+        return;
+    }
+    double received=0;
+    for(int i=0;i<purchases.size();i++){
+        purchases[i].display();
+        if(purchases[i].getStatus()=="Received") received+=purchases[i].calculateTotal();
+    }
+    cout<<"Total value of received purchases: "<<fixed<<setprecision(2)<<received<<endl;
+}
+void Report::generateLowStockReport(){
+    reportType="Low stock";
+    cout<<endl<<"--- Low-stock report ("<<reportDate<<") ---"<<endl;
+    int found=0;
+    for(int i=0;i<products.size();i++){
+        if(products[i].isLowStock()){
+            if(found==0) printProductHeader();
+            products[i].displayProduct();
+            found++;
+        }
+    }
+    if(found==0) cout<<"No products need reordering."<<endl;
+    else cout<<found<<" product(s) need replenishment."<<endl;
+}
