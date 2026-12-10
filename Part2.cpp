@@ -265,6 +265,104 @@ void Report::generateLowStockReport(){
             found++;
         }
     }
-    if(found==0) cout<<"No products need reordering."<<endl;
-    else cout<<found<<" product(s) need replenishment."<<endl;
+    if(found==0)
+        cout<<"No products need reordering."<<endl;
+    else
+        cout<<found<<" product(s) need replenishment."<<endl;
+}
+//Stock value = quantity x cost price
+void Report::generateStockValuation(){
+    reportType="Stock valuation";
+    cout<<endl<<"--- Stock valuation ("<<reportDate<<") ---"<<endl;
+    if(products.size()==0)
+        cout<<"No products yet."<<endl;
+        return;
+    cout<<left<<setw(6)<<"ID"<<setw(20)<<"Name"<<right<<setw(7)<<"Qty"
+        <<setw(10)<<"Cost"<<setw(12)<<"Value"<<endl;
+    cout<<string(55,'-')<<endl;
+    double total=0;
+    for(int i=0;i<products.size();i++){
+        double value=products[i].getQuantity()*products[i].getCostPrice();
+        total+=value;
+        cout<<left<<setw(6)<<products[i].getProductID()<<setw(20)<<products[i].getName()
+            <<right<<fixed<<setprecision(2)<<setw(7)<<products[i].getQuantity()
+            <<setw(10)<<products[i].getCostPrice()<<setw(12)<<value<<endl;
+    }
+    cout<<"Total stock value (at cost): "<<total<<endl;
+}
+void Report::generateStockReport(){
+    generateLowStockReport();
+    generateStockValuation();
+}
+//use case functions:Products
+void viewProducts(){
+    cout<<endl<<"--- All products ---"<<endl;
+    if(products.size()==0){
+        cout<<"No products yet."<<endl;
+        return;
+    }
+    printProductHeader();
+    for(int i=0;i<products.size();i++)
+        products[i].displayProduct();
+}
+void searchProductMenu(){
+    string keyword=readString("Enter product ID or name to search: ");
+    int found=0;
+    for(int i=0;i<products.size();i++){
+        if(products[i].searchProduct(keyword)){
+            if(found==0)
+                printProductHeader();
+            products[i].displayProduct();
+            found++;
+        }
+    }
+    if(found==0)
+        cout<<"No product found for '"<<keyword<<"'."<<endl;
+}
+void addProductMenu(){
+    int id=readInt("Product ID: ",1,99999);
+    if(findProduct(id)!=NULL)
+        throw runtime_error("Product ID "+to_string(id)+" already exists.");
+    string name=readString("Name: ");
+    string category=readString("Category: ");
+    double price=readDouble("Selling price: ",0,1000000);
+    double cost=readDouble("Cost price: ",0,1000000);
+    int qty=readInt("Opening quantity: ",0,1000000);
+    int reorder=readInt("Reorder level: ",0,1000000);
+    int supplierID=readInt("Supplier ID (0 for none): ",0,99999);
+    if(supplierID!=0 && findSupplier(supplierID)==NULL)
+        throw runtime_error("Supplier not found.");
+    Product p(id,name,category,price,cost,qty,reorder,supplierID);
+    p.addProduct(products);
+    cout<<"Product added."<<endl;
+}
+void updateProductMenu(){
+    int id=readInt("Product ID to update: ",1,99999);
+    Product* p=findProduct(id);
+    if(p==NULL)
+        throw runtime_error("Product not found.");
+    printProductHeader();
+    p->displayProduct();
+    string name=readString("New name: ");
+    string category=readString("New category: ");
+    double price=readDouble("New selling price: ",0,1000000);
+    double cost=readDouble("New cost price: ",0,1000000);
+    int reorder=readInt("New reorder level: ",0,1000000);
+    p->updateProduct(name,category,price,cost,reorder);
+    cout<<"Product updated."<<endl;
+}
+void viewStock(){
+    cout<<endl<<"--- Current stock ---"<<endl;
+    if(products.size()==0){
+        cout<<"No products yet."<<endl;
+        return;
+    }
+    cout<<left<<setw(6)<<"ID"<<setw(20)<<"Name"<<right<<setw(9)<<"In stock"
+        <<setw(9)<<"Reorder"<<"  Status"<<endl;
+    cout<<string(55,'-')<<endl;
+    for(int i=0;i<products.size();i++){
+        cout<<left<<setw(6)<<products[i].getProductID()<<setw(20)<<products[i].getName()
+            <<right<<setw(9)<<products[i].getQuantity()<<setw(9)<<products[i].getReorderLevel()
+            <<"  "<<(products[i].isLowStock()?"LOW - reorder":"OK")<<endl;
+    }
 }
