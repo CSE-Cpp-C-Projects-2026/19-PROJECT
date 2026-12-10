@@ -189,4 +189,53 @@ Purchase* findPurchase(int id){
     }
     return NULL;
 }
+//Stock Adjustment class
+class StockAdjustment{
+private:
+    int adjustmentID;
+    int productID;
+    int quantityChange;
+    string reason;
+    string adjustmentDate;
+public:
+    StockAdjustment(int adjustmentID,int productID,int quantityChange,string reason,string adjustmentDate){
+        this->adjustmentID=adjustmentID;
+        this->productID=productID;
+        this->quantityChange=quantityChange;
+        this->reason=reason;
+        this->adjustmentDate=adjustmentDate;
+    }
+    int getAdjustmentID(){
+        return adjustmentID;}
+    int getProductID(){
+        return productID;}
+    int getQuantityChange(){
+        return quantityChange;}
+    string getReason(){
+        return reason;}
+    string getDate(){
+        return adjustmentDate;}
+
+    void validateAdjustment(){
+        if(reason=="")
+            throw runtime_error("A reason is required.");
+        if(quantityChange==0)
+            throw runtime_error("Change cannot be 0.");
+        Product* p=findProduct(productID);
+        if(p==NULL)
+            throw runtime_error("Product not found.");
+        if(quantityChange<0 && -quantityChange>p->getQuantity())
+            throw runtime_error("Stock cannot go negative (available: "+to_string(p->getQuantity())+")");
+    }
+    void adjustStock(){
+        validateAdjustment();
+        Product* p=findProduct(productID);
+        if(quantityChange>0) p->addStock(quantityChange);
+        else p->reduceStock(-quantityChange);
+    }
+    void display(){
+        cout<<"#"<<adjustmentID<<"  "<<adjustmentDate<<"  product "<<productID
+            <<"  change "<<quantityChange<<"  reason: "<<reason<<endl;
+    }
 };
+vector<StockAdjustment> adjustments;
