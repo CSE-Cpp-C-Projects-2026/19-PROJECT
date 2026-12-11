@@ -2,7 +2,7 @@
 #include<fstream>
 #include<vector>
 using namespace std;
-class supplier{
+class Supplier{
     private:
        int supplierID;
        string name,phone,address;
@@ -36,7 +36,7 @@ class supplier{
                 if(list[i].supplierID==this->supplierID)
                     throw runtime_error("Supplier ID already exists");
             }
-            list.pushback(*this);
+            list.push_back(*this);
         }
         void updateSupplier(string newname,string newphone,string newaddress){
             if(newname=="" || newphone=="" || newaddress=="")

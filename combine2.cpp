@@ -18,12 +18,18 @@ class Product{
      int supplierID;
     public:
       Product(int productID,string name,string category,double unitPrice,double costPrice,int quantity,int reorderLevel,int supplierID){
-       if (productID <= 0) throw runtime_error("Product ID must be positive.");
-        if (name == "" || category == "") throw runtime_error("Name and category cannot be blank.");
-        if (name.size() > 29) throw runtime_error("Name is too long (maximum 29 characters).");
-        if (category.size() > 19) throw runtime_error("Category is too long (maximum 19 characters).");
-        if (unitPrice < 0 || costPrice < 0) throw runtime_error("Price cannot be negative.");
-        if (quantity < 0 || reorderLevel < 0) throw runtime_error("Quantity cannot be negative.");
+        if (productID <= 0)
+            throw runtime_error("Product ID must be positive.");
+        if (name == "" || category == "")
+            throw runtime_error("Name and category cannot be blank.");
+        if (name.size() > 29)
+            throw runtime_error("Name is too long (maximum 29 characters).");
+        if (category.size() > 19)
+            throw runtime_error("Category is too long (maximum 19 characters).");
+        if (unitPrice < 0 || costPrice < 0)
+            throw runtime_error("Price cannot be negative.");
+        if (quantity < 0 || reorderLevel < 0)
+            throw runtime_error("Quantity cannot be negative.");
         this->productID=productID;
         this->name=name;
         this->category=category;
@@ -33,16 +39,34 @@ class Product{
         this->reorderLevel=reorderLevel;
         this->supplierID=supplierID;
       }
-      int getProductID (return productID);
-      string getName (return name);
-      string getCategory (return category);
-      double getUnitPrice (return unitPrice);
-      double getCostPrice (return costPrice);
-      int getQuanity(return quantity); 
-      int getReorderLevel(return reorderLevel);
-      int getSupplierID(return supplierID);
-      void setSupplierID(int s){supplierID=s};
-       void addProduct(vector<Product>& list) {
+      int getProductID(){
+        return productID;
+    }
+      string getName(){
+        return name;
+    }
+      string getCategory(){
+        return category;
+    }
+    double getUnitPrice(){
+        return unitPrice; 
+    }
+    double getCostPrice(){
+        return costPrice;
+    }
+    int getQuantity(){
+        return quantity;
+    }
+    int getReorderLevel(){
+        return reorderLevel;
+    }
+    int getSupplierID(){
+        return supplierID;
+    }
+    void setSupplierID(int s){
+        supplierID=s;
+    }
+    void addProduct(vector<Product>& list){
         for (int i = 0; i < list.size(); i++) {
             if (list[i].productID == productID)
                 throw runtime_error("Product ID " + to_string(productID) + " already exists .");
@@ -50,7 +74,7 @@ class Product{
         list.push_back(*this);
     }
     void updateProduct(string newName,string newCategory,double newPrice ,double newCost,int newReorderLevel){
-         if (newName == "" || newCategory == "") throw runtime_error("Name and category cannot be blank.");
+        if (newName == "" || newCategory == "") throw runtime_error("Name and category cannot be blank.");
         if (newName.size() > 29) throw runtime_error("Name is too long (maximum 29 characters).");
         if (newCategory.size() > 19) throw runtime_error("Category is too long (maximum 19 characters).");
         if (newPrice < 0 || newCost < 0) throw runtime_error("Price cannot be negative.");
@@ -269,7 +293,7 @@ void loadSampleProducts() {
     products.push_back(Product(103, "Rice 1kg", "Grocery",    60, 48, 100, 20, 2));
     products.push_back(Product(104, "Tea 250g", "Grocery",    120, 95, 5, 15, 2));
 }
-class supplier{
+class Supplier{
     private:
        int supplierID;
        string name,phone,address;
