@@ -508,9 +508,7 @@ public:
         cout<<"   Total: "<<fixed<<setprecision(2)<<calculateTotal()<<endl;
     }
 };
-
 vector<Purchase> purchases;
-
 Purchase* findPurchase(int id){
     for(int i=0;i<purchases.size();i++){
         if(purchases[i].getId()==id)
@@ -518,7 +516,6 @@ Purchase* findPurchase(int id){
     }
     return NULL;
 }
-
 class StockAdjustment{
 private:
     int adjustmentID;
@@ -573,9 +570,7 @@ public:
             <<"  change "<<quantityChange<<"  reason: "<<reason<<endl;
     }
 };
-
 vector<StockAdjustment> adjustments;
-
 void Report::generatePurchaseReport(){
     reportType="Purchase";
     cout<<endl<<"--- Purchase report ("<<reportDate<<") ---"<<endl;
@@ -591,7 +586,6 @@ void Report::generatePurchaseReport(){
     }
     cout<<"Total value of received purchases: "<<fixed<<setprecision(2)<<received<<endl;
 }
-
 void Report::generateLowStockReport(){
     reportType="Low stock";
     cout<<endl<<"--- Low-stock report ("<<reportDate<<") ---"<<endl;
@@ -609,7 +603,6 @@ void Report::generateLowStockReport(){
     else
         cout<<found<<" product(s) need replenishment."<<endl;
 }
-
 void Report::generateStockValuation(){
     reportType="Stock valuation";
     cout<<endl<<"--- Stock valuation ("<<reportDate<<") ---"<<endl;
@@ -630,12 +623,10 @@ void Report::generateStockValuation(){
     }
     cout<<"Total stock value (at cost): "<<total<<endl;
 }
-
 void Report::generateStockReport(){
     generateLowStockReport();
     generateStockValuation();
 }
-
 void viewProducts(){
     cout<<endl<<"--- All products ---"<<endl;
     if(products.size()==0){
@@ -646,7 +637,6 @@ void viewProducts(){
     for(int i=0;i<products.size();i++)
         products[i].displayProduct();
 }
-
 void searchProductMenu(){
     string keyword=readString("Enter product ID or name to search: ");
     int found=0;
@@ -661,7 +651,6 @@ void searchProductMenu(){
     if(found==0)
         cout<<"No product found for '"<<keyword<<"'."<<endl;
 }
-
 void addProductMenu(){
     int id=readInt("Product ID: ",1,99999);
     if(findProduct(id)!=NULL)
@@ -679,7 +668,6 @@ void addProductMenu(){
     p.addProduct(products);
     cout<<"Product added."<<endl;
 }
-
 void updateProductMenu(){
     int id=readInt("Product ID to update: ",1,99999);
     Product* p=findProduct(id);
@@ -695,7 +683,6 @@ void updateProductMenu(){
     p->updateProduct(name,category,price,cost,reorder);
     cout<<"Product updated."<<endl;
 }
-
 void viewStock(){
     cout<<endl<<"--- Current stock ---"<<endl;
     if(products.size()==0){
@@ -711,7 +698,6 @@ void viewStock(){
             <<"  "<<(products[i].isLowStock()?"LOW - reorder":"OK")<<endl;
     }
 }
-
 void viewSuppliers(){
     cout<<endl<<"--- All suppliers ---"<<endl;
     if(suppliers.size()==0){
@@ -723,7 +709,6 @@ void viewSuppliers(){
     for(int i=0;i<suppliers.size();i++)
         suppliers[i].displaySupplier();
 }
-
 void registerSupplierMenu(){
     int id=readInt("Supplier ID: ",1,99999);
     if(findSupplier(id)!=NULL)
@@ -735,7 +720,6 @@ void registerSupplierMenu(){
     s.addSupplier(suppliers);
     cout<<"Supplier registered."<<endl;
 }
-
 void searchSupplierMenu(){
     string keyword=readString("Enter supplier ID or name to search: ");
     int found=0;
@@ -748,7 +732,6 @@ void searchSupplierMenu(){
     if(found==0)
         cout<<"No supplier found for '"<<keyword<<"'."<<endl;
 }
-
 void updateSupplierMenu(){
     int id=readInt("Supplier ID to update: ",1,99999);
     Supplier* s=findSupplier(id);
@@ -761,7 +744,6 @@ void updateSupplierMenu(){
     s->updateSupplier(name,phone,address);
     cout<<"Supplier updated."<<endl;
 }
-
 void mapProductToSupplierMenu(){
     int productID=readInt("Product ID: ",1,99999);
     Product* p=findProduct(productID);
@@ -774,7 +756,6 @@ void mapProductToSupplierMenu(){
     p->setSupplierID(supplierID);
     cout<<p->getName()<<" is now supplied by "<<s->getName()<<"."<<endl;
 }
-
 void createPurchaseOrderMenu(){
     int supplierID=readInt("Supplier ID: ",1,99999);
     if(findSupplier(supplierID)==NULL)
@@ -804,7 +785,6 @@ void createPurchaseOrderMenu(){
     cout<<"Purchase order #"<<po.getId()<<" created (Pending). Total: "
         <<fixed<<setprecision(2)<<po.calculateTotal()<<endl;
 }
-
 void recordStockReceiptMenu(){
     cout<<endl<<"Pending purchases:"<<endl;
     int pending=0;
@@ -825,7 +805,6 @@ void recordStockReceiptMenu(){
     p->recordReceipt(currentDate);
     cout<<"Stock received and updated."<<endl;
 }
-
 void cancelPurchaseMenu(){
     int id=readInt("Purchase ID to cancel: ",1,999999);
     Purchase* p=findPurchase(id);
@@ -834,7 +813,6 @@ void cancelPurchaseMenu(){
     p->cancelPurchase();
     cout<<"Purchase cancelled."<<endl;
 }
-
 void viewPurchaseHistory(){
     cout<<endl<<"--- Purchase history ---"<<endl;
     if(purchases.size()==0){
@@ -844,7 +822,6 @@ void viewPurchaseHistory(){
     for(int i=0;i<purchases.size();i++)
         purchases[i].display();
 }
-
 void adjustStockMenu(){
     int id=readInt("Product ID: ",1,99999);
     Product* p=findProduct(id);
@@ -858,7 +835,6 @@ void adjustStockMenu(){
     adjustments.push_back(a);
     cout<<"Stock adjusted. New stock: "<<p->getQuantity()<<endl;
 }
-
 void viewAdjustmentHistory(){
     cout<<endl<<"--- Adjustment history ---"<<endl;
     if(adjustments.size()==0){
@@ -868,7 +844,6 @@ void viewAdjustmentHistory(){
     for(int i=0;i<adjustments.size();i++)
         adjustments[i].display();
 }
-
 void productMenu(){
     while(true){
         cout<<endl<<"--- PRODUCTS ---"<<endl;
@@ -890,7 +865,6 @@ void productMenu(){
             return;
     }
 }
-
 void supplierMenu(){
     while(true){
         cout<<endl<<"--- SUPPLIERS ---"<<endl;
@@ -915,7 +889,6 @@ void supplierMenu(){
             return;
     }
 }
-
 void purchaseMenu(){
     while(true){
         cout<<endl<<"--- PURCHASES ---"<<endl;
@@ -937,7 +910,6 @@ void purchaseMenu(){
             return;
     }
 }
-
 void adjustmentMenu(){
     while(true){
         cout<<endl<<"--- STOCK ADJUSTMENT ---"<<endl;
@@ -953,12 +925,10 @@ void adjustmentMenu(){
             return;
     }
 }
-
 void loadSampleSuppliers(){
     suppliers.push_back(Supplier(1,"Sharma Traders","9876500001","Chennai"));
     suppliers.push_back(Supplier(2,"Kumar Wholesale","9876500002","Madurai"));
 }
-
 struct ProductRecord{
     int id;
     char name[30];
@@ -969,7 +939,6 @@ struct ProductRecord{
     int reorderLevel;
     int supplierID;
 };
-
 void saveProducts(){
     ofstream out("products.dat",ios::binary);
     if(!out)
@@ -990,7 +959,6 @@ void saveProducts(){
     if(!out)
         throw runtime_error("Error while writing products.dat");
 }
-
 void loadProducts(){
     products.clear();
     ifstream in("products.dat",ios::binary);
@@ -1011,7 +979,6 @@ void loadProducts(){
         throw runtime_error(string("products.dat is corrupt (")+e.what()+")");
     }
 }
-
 void saveSuppliers(){
     ofstream out("suppliers.txt");
     if(!out)
@@ -1023,7 +990,6 @@ void saveSuppliers(){
     if(!out)
         throw runtime_error("Error while writing suppliers.txt");
 }
-
 void loadSuppliers(){
     suppliers.clear();
     vector<string> lines;
@@ -1042,7 +1008,6 @@ void loadSuppliers(){
         throw runtime_error(string("suppliers.txt is corrupt (")+e.what()+")");
     }
 }
-
 void savePurchases(){
     ofstream out("purchases.txt");
     if(!out)
@@ -1063,7 +1028,6 @@ void savePurchases(){
     if(!out)
         throw runtime_error("Error while writing purchases.txt");
 }
-
 void loadPurchases(){
     purchases.clear();
     vector<string> lines;
@@ -1089,7 +1053,6 @@ void loadPurchases(){
         throw runtime_error(string("purchases.txt is corrupt (")+e.what()+")");
     }
 }
-
 void saveAdjustments(){
     ofstream out("adjustments.txt");
     if(!out)
@@ -1102,7 +1065,6 @@ void saveAdjustments(){
     if(!out)
         throw runtime_error("Error while writing adjustments.txt");
 }
-
 void loadAdjustments(){
     adjustments.clear();
     vector<string> lines;
@@ -1121,14 +1083,12 @@ void loadAdjustments(){
         throw runtime_error(string("adjustments.txt is corrupt (")+e.what()+")");
     }
 }
-
 void saveStockData(){
     saveProducts();
     saveSuppliers();
     savePurchases();
     saveAdjustments();
 }
-
 void loadStockData(){
     try{
         loadProducts();
@@ -1155,13 +1115,12 @@ void loadStockData(){
         cout<<"Load error: "<<e.what()<<endl;
     }
 }
-class SaleItem {
+class SaleItem{
 private:
     int productID;
     int quantity;
     double unitPrice;
-    double discount;      // percent, 0 to 100
-
+    double discount;      
 public:
     SaleItem(int productID, int quantity, double unitPrice, double discount) {
         if (quantity <= 0) throw runtime_error("Quantity must be greater than 0.");
@@ -1175,37 +1134,27 @@ public:
     int getQuantity()     { return quantity; }
     double getUnitPrice() { return unitPrice; }
     double getDiscount()  { return discount; }
-
     double calculateSubtotal() {
         double gross = quantity * unitPrice;
         return gross - gross * discount / 100;
     }
 };
-
-// ---------- Sale (child of Transaction) ----------
-// Transaction gives us: id (= saleID), date (= saleDate), status
-class Sale : public Transaction {
+class Sale : public Transaction{
 private:
     vector<SaleItem> items;
-    double discount;       // percent off the whole bill
+    double discount;       
     double finalTotal;
-
 public:
     Sale(int saleID, string saleDate, double discount) : Transaction(saleID, saleDate, "Pending") {
         if (discount < 0 || discount > 100) throw runtime_error("Discount must be between 0 and 100.");
         this->discount = discount;
         this->finalTotal = 0;
     }
-
     vector<SaleItem>& getItems() { return items; }
     double getDiscount() { return discount; }
-
-    // used when loading from file
     void loadItem(int productID, int quantity, double unitPrice, double itemDiscount) {
         items.push_back(SaleItem(productID, quantity, unitPrice, itemDiscount));
     }
-
-    // How many units of this product are on the bill
     int getQuantityOnBill(int productID) {
         int total = 0;
         for (int i = 0; i < items.size(); i++) {
@@ -1213,8 +1162,6 @@ public:
         }
         return total;
     }
-
-    // Adds a line. Checks stock but does NOT reduce it yet.
     void addItem(int productID, int quantity, double itemDiscount = 0) {
         if (status != "Pending") throw runtime_error("Cannot change a " + status + " sale.");
         Product* p = findProduct(productID);
@@ -1225,15 +1172,12 @@ public:
                                 " (available: " + to_string(p->getQuantity()) + ")");
         items.push_back(SaleItem(productID, quantity, p->getUnitPrice(), itemDiscount));
     }
-
     double calculateTotals() {
         double subtotal = 0;
         for (int i = 0; i < items.size(); i++) subtotal += items[i].calculateSubtotal();
         finalTotal = subtotal - subtotal * discount / 100;
         return finalTotal;
     }
-
-    // Saves this sale in the list (still Pending, stock not changed)
     void createSale(vector<Sale>& list) {
         if (items.size() == 0) throw runtime_error("The bill is empty.");
         for (int i = 0; i < list.size(); i++) {
@@ -1242,12 +1186,9 @@ public:
         calculateTotals();
         list.push_back(*this);
     }
-
-    // process() = confirm the sale. Stock goes down only now.
     void process() {
         if (status != "Pending") throw runtime_error("This sale is already " + status + ".");
         if (items.size() == 0) throw runtime_error("The bill is empty.");
-        // check everything first, so nothing changes if one item fails
         for (int i = 0; i < items.size(); i++) {
             Product* p = findProduct(items[i].getProductID());
             if (p == NULL || getQuantityOnBill(items[i].getProductID()) > p->getQuantity())
@@ -1259,14 +1200,11 @@ public:
         calculateTotals();
         status = "Completed";
     }
-
     void confirmSale() { process(); }
-
     void cancelSale() {
         if (status != "Pending") throw runtime_error("Only a pending sale can be cancelled.");
         status = "Cancelled";
     }
-
     void display() {
         cout << endl << "---- SALE #" << id << " (" << date << ") " << status << " ----" << endl;
         for (int i = 0; i < items.size(); i++) {
@@ -1282,22 +1220,18 @@ public:
     }
 };
 vector<Sale> sales;
-
 Sale* findSale(int id) {
     for (int i = 0; i < sales.size(); i++) {
         if (sales[i].getId() == id) return &sales[i];
     }
     return NULL;
 }
-
-// ---------- Invoice ----------
 class Invoice {
 private:
     int invoiceID;
     string invoiceDate;
     int saleID;
     double totalAmount;
-
 public:
     Invoice(int invoiceID, string invoiceDate) {
         this->invoiceID = invoiceID;
@@ -1305,24 +1239,20 @@ public:
         this->saleID = 0;
         this->totalAmount = 0;
     }
-
     int getInvoiceID()      { return invoiceID; }
     string getInvoiceDate() { return invoiceDate; }
     int getSaleID()         { return saleID; }
     double getTotalAmount() { return totalAmount; }
-    void restore(int saleID, double totalAmount) {       // used when loading from file
+    void restore(int saleID, double totalAmount) {      
         this->saleID = saleID;
         this->totalAmount = totalAmount;
     }
-
-    // An invoice can only be made for a completed sale
     void generateInvoice(Sale& sale) {
         if (sale.getStatus() != "Completed")
             throw runtime_error("An invoice needs a completed sale.");
         saleID = sale.getId();
         totalAmount = sale.calculateTotals();
     }
-
     void displayInvoice() {
         Sale* s = findSale(saleID);
         if (s == NULL) throw runtime_error("Sale for this invoice not found.");
@@ -1332,24 +1262,19 @@ public:
     }
 };
 vector<Invoice> invoices;
-
 Invoice* findInvoiceForSale(int saleID) {
     for (int i = 0; i < invoices.size(); i++) {
         if (invoices[i].getSaleID() == saleID) return &invoices[i];
     }
     return NULL;
 }
-
-// ---------- ReturnRecord (child of Transaction) ----------
-// Transaction gives us: id (= returnID), date (= returnDate), status
 class ReturnRecord : public Transaction {
 private:
     int saleID;
     int productID;
     int quantity;
     string reason;
-    string condition;     // "Restockable" or "Damaged"
-
+    string condition;
 public:
     ReturnRecord(int returnID, string returnDate, int saleID, int productID,
                  int quantity, string reason, string condition)
@@ -1364,16 +1289,12 @@ public:
         this->reason = reason;
         this->condition = condition;
     }
-
     int getSaleID()       { return saleID; }
     int getProductID()    { return productID; }
     int getQuantity()     { return quantity; }
     string getReason()    { return reason; }
     string getCondition() { return condition; }
-
     bool checkCondition() { return condition == "Restockable"; }
-
-    // Saves the return in the list after checking it against the sale
     void recordReturn(vector<ReturnRecord>& list) {
         for (int i = 0; i < list.size(); i++) {
             if (list[i].id == id) throw runtime_error("Return ID already exists.");
@@ -1383,7 +1304,6 @@ public:
         if (s->getStatus() != "Completed") throw runtime_error("Only a completed sale can have returns.");
         int sold = s->getQuantityOnBill(productID);
         if (sold == 0) throw runtime_error("That product is not on this sale.");
-
         int alreadyReturned = 0;
         for (int i = 0; i < list.size(); i++) {
             if (list[i].saleID == saleID && list[i].productID == productID)
@@ -1394,8 +1314,6 @@ public:
                                 ", already returned: " + to_string(alreadyReturned) + ")");
         list.push_back(*this);
     }
-
-    // process() = finish the return. Restockable goods go back to stock.
     void process() {
         if (status != "Pending") throw runtime_error("This return is already " + status + ".");
         if (checkCondition()) {
@@ -1406,7 +1324,6 @@ public:
         status = "Completed";
     }
     void processReturn() { process(); }
-
     void display() {
         Transaction::display();
         cout << "   sale " << saleID << ", product " << productID << ", qty " << quantity
@@ -1414,8 +1331,6 @@ public:
     }
 };
 vector<ReturnRecord> returns;
-
-// ---------- Reports written by Person 2 ----------
 void Report::generateSalesReport() {
     reportType = "Sales";
     cout << endl << "--- Sales report (" << reportDate << ") ---" << endl;
@@ -1434,7 +1349,6 @@ void Report::generateSalesReport() {
         return;
     }
     cout << "Completed sales: " << count << "   Revenue: " << revenue << endl;
-
     cout << "Revenue by product (before bill discount):" << endl;
     for (int p = 0; p < products.size(); p++) {
         double productRevenue = 0;
@@ -1450,8 +1364,6 @@ void Report::generateSalesReport() {
             cout << "   " << products[p].getName() << ": " << productRevenue << endl;
     }
 }
-
-// Profit estimate = revenue - (cost price x quantity sold)
 void Report::generateProfitReport() {
     reportType = "Profit";
     cout << endl << "--- Profit estimate (" << reportDate << ") ---" << endl;
@@ -1470,23 +1382,17 @@ void Report::generateProfitReport() {
     cout << "Cost of goods sold: " << cost << endl;
     cout << "Estimated profit: " << revenue - cost << endl;
 }
-
-// ---------- Sort products by sales or revenue ----------
 struct ProductSales {
     string name;
     int quantitySold;
     double revenue;
 };
-
-// Two comparison functions. sort() will use whichever one we hand it (function pointer).
 bool compareByQuantity(ProductSales a, ProductSales b) { return a.quantitySold > b.quantitySold; }
 bool compareByRevenue(ProductSales a, ProductSales b)  { return a.revenue > b.revenue; }
-
 void sortProductsMenu() {
     cout << "1. Sort by quantity sold" << endl;
     cout << "2. Sort by revenue" << endl;
     int choice = readInt("Choice: ", 1, 2);
-
     vector<ProductSales> list;
     for (int p = 0; p < products.size(); p++) {
         ProductSales ps;
@@ -1509,12 +1415,10 @@ void sortProductsMenu() {
         cout << "No products yet." << endl;
         return;
     }
-
     bool (*compare)(ProductSales, ProductSales);
     if (choice == 1) compare = compareByQuantity;
     else compare = compareByRevenue;
     sort(list.begin(), list.end(), compare);
-
     cout << endl << "--- Products ranked by " << (choice == 1 ? "quantity sold" : "revenue") << " ---" << endl;
     cout << left << setw(5) << "Rank" << setw(20) << "Product" << right << setw(10) << "Sold"
          << setw(12) << "Revenue" << endl;
@@ -1524,8 +1428,6 @@ void sortProductsMenu() {
              << list[i].quantitySold << fixed << setprecision(2) << setw(12) << list[i].revenue << endl;
     }
 }
-
-// ---------- Use-case functions: Sales, invoices, returns ----------
 void generateInvoiceFor(int saleID) {
     Sale* s = findSale(saleID);
     if (s == NULL) throw runtime_error("Sale not found.");
@@ -1540,16 +1442,13 @@ void generateInvoiceFor(int saleID) {
     invoices.push_back(inv);
     invoices.back().displayInvoice();
 }
-
 void generateInvoiceMenu() {
     int id = readInt("Sale ID: ", 1, 999999);
     generateInvoiceFor(id);
 }
-
 void processSaleMenu() {
     double discount = readDouble("Bill discount % (0 for none): ", 0, 100);
     Sale sale(sales.size() + 1, currentDate, discount);
-
     cout << "Add items to the bill." << endl;
     while (true) {
         try {
@@ -1567,30 +1466,26 @@ void processSaleMenu() {
         }
         if (!confirm("Add another item?")) break;
     }
-
     if (sale.getItems().size() == 0) {
         cout << "The bill is empty. Sale cancelled." << endl;
         return;
     }
-
     sale.display();
     if (!confirm("Confirm this sale?")) {
         cout << "Sale cancelled. Stock unchanged." << endl;
         return;
     }
-
-    sale.createSale(sales);                       // saved as Pending
+    sale.createSale(sales);                       
     Sale* stored = findSale(sale.getId());
     try {
-        stored->confirmSale();                    // stock goes down here
+        stored->confirmSale();                    
     } catch (exception& e) {
-        stored->cancelSale();                     // keep the record, mark it Cancelled
-        throw;                                    // pass the same error up to the menu
+        stored->cancelSale();                     
+        throw;                                    
     }
     cout << "Sale confirmed. Stock updated." << endl;
     if (confirm("Generate invoice now?")) generateInvoiceFor(stored->getId());
 }
-
 void viewSalesHistory() {
     cout << endl << "--- Sales history ---" << endl;
     if (sales.size() == 0) {
@@ -1604,7 +1499,6 @@ void viewSalesHistory() {
              << (findInvoiceForSale(sales[i].getId()) != NULL ? "  (invoiced)" : "") << endl;
     }
 }
-
 void recordReturnMenu() {
     int saleID = readInt("Sale ID: ", 1, 999999);
     int productID = readInt("Product ID: ", 1, 99999);
@@ -1612,14 +1506,12 @@ void recordReturnMenu() {
     string reason = readString("Reason: ");
     int c = readInt("Condition: 1. Restockable  2. Damaged: ", 1, 2);
     string condition = (c == 1) ? "Restockable" : "Damaged";
-
     ReturnRecord r(returns.size() + 1, currentDate, saleID, productID, qty, reason, condition);
     r.recordReturn(returns);
     returns.back().processReturn();
     if (c == 1) cout << "Return recorded. Goods added back to stock." << endl;
     else cout << "Return recorded. Damaged goods are not added to stock." << endl;
 }
-
 void viewReturns() {
     cout << endl << "--- Returns ---" << endl;
     if (returns.size() == 0) {
@@ -1628,8 +1520,6 @@ void viewReturns() {
     }
     for (int i = 0; i < returns.size(); i++) returns[i].display();
 }
-
-// ---------- Menus (Person 2) ----------
 void salesMenu() {
     while (true) {
         cout << endl << "--- SALES AND BILLING ---" << endl;
@@ -1644,7 +1534,6 @@ void salesMenu() {
         else return;
     }
 }
-
 void returnsMenu() {
     while (true) {
         cout << endl << "--- CUSTOMER RETURNS ---" << endl;
@@ -1657,7 +1546,6 @@ void returnsMenu() {
         else return;
     }
 }
-
 void reportsMenu() {
     Report report(currentDate);
     while (true) {
@@ -1679,9 +1567,6 @@ void reportsMenu() {
         else return;
     }
 }
-
-// ---------- Save / load: sales files ----------
-// sale line: id|date|discount|status|itemCount|pid|qty|unitPrice|itemDiscount|...
 void saveSales() {
     ofstream out("sales.txt");
     if (!out) throw runtime_error("Cannot open sales.txt for writing");
@@ -1699,7 +1584,6 @@ void saveSales() {
     }
     if (!out) throw runtime_error("Error while writing sales.txt");
 }
-
 void loadSales() {
     sales.clear();
     vector<string> lines;
@@ -1721,8 +1605,6 @@ void loadSales() {
         throw runtime_error(string("sales.txt is corrupt (") + e.what() + ")");
     }
 }
-
-// return line: id|date|saleID|productID|qty|reason|condition|status
 void saveReturns() {
     ofstream out("returns.txt");
     if (!out) throw runtime_error("Cannot open returns.txt for writing");
@@ -1734,7 +1616,6 @@ void saveReturns() {
     }
     if (!out) throw runtime_error("Error while writing returns.txt");
 }
-
 void loadReturns() {
     returns.clear();
     vector<string> lines;
@@ -1752,8 +1633,6 @@ void loadReturns() {
         throw runtime_error(string("returns.txt is corrupt (") + e.what() + ")");
     }
 }
-
-// invoice line: id|date|saleID|total
 void saveInvoices() {
     ofstream out("invoices.txt");
     if (!out) throw runtime_error("Cannot open invoices.txt for writing");
@@ -1764,7 +1643,6 @@ void saveInvoices() {
     }
     if (!out) throw runtime_error("Error while writing invoices.txt");
 }
-
 void loadInvoices() {
     invoices.clear();
     vector<string> lines;
@@ -1782,20 +1660,16 @@ void loadInvoices() {
         throw runtime_error(string("invoices.txt is corrupt (") + e.what() + ")");
     }
 }
-
 void saveSalesData() {
     saveSales();
     saveReturns();
     saveInvoices();
 }
-
 void loadSalesData() {
     try { loadSales(); }    catch (exception& e) { cout << "Load error: " << e.what() << endl; }
     try { loadReturns(); }  catch (exception& e) { cout << "Load error: " << e.what() << endl; }
     try { loadInvoices(); } catch (exception& e) { cout << "Load error: " << e.what() << endl; }
 }
-
-// ---------- Use cases: Save Records / Load Records ----------
 void saveAll() {
     try {
         saveStockData();
@@ -1805,7 +1679,6 @@ void saveAll() {
         cout << "Save error: " << e.what() << endl;
     }
 }
-
 void loadAll() {
     loadStockData();
     loadSalesData();
@@ -1813,8 +1686,6 @@ void loadAll() {
          << " suppliers, " << purchases.size() << " purchases, " << sales.size()
          << " sales, " << returns.size() << " returns." << endl;
 }
-
-// ---------- Shop owner menu (all use cases) ----------
 void ownerMenu() {
     bool running = true;
     while (running) {
@@ -1830,7 +1701,6 @@ void ownerMenu() {
         cout << "9. Save records" << endl;
         cout << "10. Load records" << endl;
         cout << "0. Save and exit" << endl;
-
         int choice = readInt("Choice: ", 0, 10);
         try {
             if (choice == 1) productMenu();
@@ -1847,12 +1717,10 @@ void ownerMenu() {
             }
             else if (choice == 0) running = false;
         } catch (exception& e) {
-            cout << "Error: " << e.what() << endl;      // back to the menu
+            cout << "Error: " << e.what() << endl;  
         }
     }
 }
-
-// ---------- Staff menu (only the staff use cases) ----------
 void staffMenu() {
     bool running = true;
     while (running) {
@@ -1865,7 +1733,6 @@ void staffMenu() {
         cout << "6. Adjust stock" << endl;
         cout << "7. View stock" << endl;
         cout << "0. Save and exit" << endl;
-
         int choice = readInt("Choice: ", 0, 7);
         try {
             if (choice == 1) viewProducts();
@@ -1885,23 +1752,18 @@ int main(){
     cout << "===== SMALL BUSINESS INVENTORY & SALES MANAGEMENT SYSTEM =====" << endl;
     currentDate = readDate("Enter today's date");
     loadAll();
-
-    // TEST DATA - delete these lines at the end of the project
     if (products.size() == 0) {
         loadSampleProducts();
         cout << "(Sample products loaded for testing)" << endl;
     }
     if (suppliers.size() == 0) loadSampleSuppliers();
-
     cout << endl << "Login as:" << endl;
     cout << "1. Shop owner" << endl;
     cout << "2. Staff" << endl;
     cout << "0. Exit" << endl;
     int role = readInt("Choice: ", 0, 2);
-
     if (role == 1) ownerMenu();
     else if (role == 2) staffMenu();
-
     if (role != 0) saveAll();
     cout << "Goodbye!" << endl;
     return 0;
