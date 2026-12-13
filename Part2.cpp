@@ -1,6 +1,7 @@
 #include<iostream>
 #include<fstream>
 #include<vector>
+#include<iomanip>
 using namespace std;
 class Supplier{
     private:
@@ -48,21 +49,12 @@ class Supplier{
             address=newaddress;
         }
         bool searchSupplier(string keyword){
-            return to_string(supplierID==keyword || name.find(keyword)!=string::npos);
+           return to_string(supplierID)==keyword || name.find(keyword)!=string::npos;
         }
         void displaySupplier(){
-            cout<<left<<setw(6)<<supplierID<<setw(22)<<name<<setw(14)<<phone<<address<endl;
+            cout<<left<<setw(10)<<supplierID<<setw(22)<<name<<setw(15)<<phone<<address<<endl;
         }
 };
-vector<Supplier> suppliers;
-Supplier* findSupplier(int id){
-    for(int i=0;i<suppliers.size();i++){
-        if(suppliers[i].getsupplierID()==id)
-            return &suppliers[i];
-    }
-    return nullptr;
-}
-
 class PurchaseItem{
     private:
         int productID;
@@ -94,12 +86,16 @@ class PurchaseItem{
 };
 class Purchase:public Transaction{
     int supplierID;
+    int purchaseID;
+    string orderDate;
     string expectedDate;
     string receivedDate;
     vector<PurchaseItem> items;
     public:
         Purchase(int purchaseID,string orderDate,string expectedDate,int supplierID):Transaction(purchaseID,orderDate,"Pending"){
         this->supplierID=supplierID;
+        this->orderDate=orderDate;
+        this->purchaseID=purchaseID;
         this->expectedDate=expectedDate;
         this->receivedDate="";
     }
@@ -115,7 +111,7 @@ class Purchase:public Transaction{
     }
     void setReceivedDate(string d){ 
         receivedDate = d; 
-    }       // used when loading from file
+    }      
     vector<PurchaseItem>& getItems(){
         return items;
     }
@@ -364,5 +360,429 @@ void viewStock(){
         cout<<left<<setw(6)<<products[i].getProductID()<<setw(20)<<products[i].getName()
             <<right<<setw(9)<<products[i].getQuantity()<<setw(9)<<products[i].getReorderLevel()
             <<"  "<<(products[i].isLowStock()?"LOW - reorder":"OK")<<endl;
+    }
+}
+void viewSuppliers(){
+    cout<<endl<<"--- All suppliers ---"<<endl;
+    if(suppliers.size()==0){
+        cout<<"No suppliers yet."<<endl;
+        return;
+    }
+    cout<<left<<setw(6)<<"ID"<<setw(22)<<"Name"<<setw(14)<<"Phone"<<"Address"<<endl;
+    cout<<string(60,'-')<<endl;
+    for(int i=0;i<suppliers.size();i++)
+        suppliers[i].displaySupplier();
+}
+void registerSupplierMenu(){
+    int id=readInt("Supplier ID: ",1,99999);
+    if(findSupplier(id)!=NULL)
+        throw runtime_error("Supplier ID "+to_string(id)+" already exists.");
+    string name=readString("Name: ");
+    string phone=readString("Phone (10 digits): ");
+    string address=readString("Address: ");
+    Supplier s(id,name,phone,address);
+    s.addSupplier(suppliers);
+    cout<<"Supplier registered."<<endl;
+}
+void searchSupplierMenu(){
+    string keyword=readString("Enter supplier ID or name to search: ");
+    int found=0;
+    for(int i=0;i<suppliers.size();i++){
+        if(suppliers[i].searchSupplier(keyword)){
+            suppliers[i].displaySupplier();
+            found++;
+        }
+    }
+    if(found==0)
+        cout<<"No supplier found for '"<<keyword<<"'."<<endl;
+}
+void updateSupplierMenu(){
+    int id=readInt("Supplier ID to update: ",1,99999);
+    Supplier* s=findSupplier(id);
+    if(s==NULL)
+        throw runtime_error("Supplier not found.");
+    s->displaySupplier();
+    string name=readString("New name: ");
+    string phone=readString("New phone (10 digits): ");
+    string address=readString("New address: ");
+    s->updateSupplier(name,phone,address);
+    cout<<"Supplier updated."<<endl;
+}
+void mapProductToSupplierMenu(){
+    int productID=readInt("Product ID: ",1,99999);
+    Product* p=findProduct(productID);
+    if(p==NULL)
+        throw runtime_error("Product not found.");
+    int supplierID=readInt("Supplier ID: ",1,99999);
+    Supplier* s=findSupplier(supplierID);
+    if(s==NULL)
+        throw runtime_error("Supplier not found.");
+    p->setSupplierID(supplierID);
+    cout<<p->getName()<<" is now supplied by "<<s->getName()<<"."<<endl;
+}
+void createPurchaseOrderMenu(){
+    int supplierID=readInt("Supplier ID: ",1,99999);
+    if(findSupplier(supplierID)==NULL)
+        throw runtime_error("Supplier not found.");
+    string expected=readDate("Expected delivery date");
+    if(dateKey(expected)<dateKey(currentDate))
+        throw runtime_error("Expected date cannot be before today ("+currentDate+").");
+    Purchase po(purchases.size()+1,currentDate,expected,supplierID);
+    while(true){
+        try{
+            int productID=readInt("Product ID: ",1,99999);
+            int qty=readInt("Quantity: ",1,1000000);
+            double cost=readDouble("Unit cost: ",0,1000000);
+            po.addItem(productID,qty,cost);
+            cout<<"Item added."<<endl;
+        }
+        catch(exception& e){
+            cout<<"Error: "<<e.what()<<endl;
+            if(!confirm("Try again?"))
+                break;
+            continue;
+        }
+        if(!confirm("Add another item?"))
+            break;
+    }
+    po.createPurchase(purchases);
+    cout<<"Purchase order #"<<po.getId()<<" created (Pending). Total: "
+        <<fixed<<setprecision(2)<<po.calculateTotal()<<endl;
+}
+void recordStockReceiptMenu(){
+    cout<<endl<<"Pending purchases:"<<endl;
+    int pending=0;
+    for(int i=0;i<purchases.size();i++){
+        if(purchases[i].getStatus()=="Pending"){
+            purchases[i].display();
+            pending++;
+        }
+    }
+    if(pending==0){
+        cout<<"No pending purchases."<<endl;
+        return;
+    }
+    int id=readInt("Purchase ID to receive: ",1,999999);
+    Purchase* p=findPurchase(id);
+    if(p==NULL)
+        throw runtime_error("Purchase not found.");
+    p->recordReceipt(currentDate);
+    cout<<"Stock received and updated."<<endl;
+}
+void cancelPurchaseMenu(){
+    int id=readInt("Purchase ID to cancel: ",1,999999);
+    Purchase* p=findPurchase(id);
+    if(p==NULL)
+        throw runtime_error("Purchase not found.");
+    p->cancelPurchase();
+    cout<<"Purchase cancelled."<<endl;
+}
+void viewPurchaseHistory(){
+    cout<<endl<<"--- Purchase history ---"<<endl;
+    if(purchases.size()==0){
+        cout<<"No purchases recorded."<<endl;
+        return;
+    }
+    for(int i=0;i<purchases.size();i++)
+        purchases[i].display();
+}
+// ---------- Use-case functions: Stock adjustment ----------
+void adjustStockMenu(){
+    int id=readInt("Product ID: ",1,99999);
+    Product* p=findProduct(id);
+    if(p==NULL)
+        throw runtime_error("Product not found.");
+    cout<<p->getName()<<" - current stock: "<<p->getQuantity()<<endl;
+    int change=readInt("Change (+ to add, - to remove): ",-1000000,1000000);
+    string reason=readString("Reason: ");
+    StockAdjustment a(adjustments.size()+1,id,change,reason,currentDate);
+    a.adjustStock();
+    adjustments.push_back(a);
+    cout<<"Stock adjusted. New stock: "<<p->getQuantity()<<endl;
+}
+void viewAdjustmentHistory(){
+    cout<<endl<<"--- Adjustment history ---"<<endl;
+    if(adjustments.size()==0){
+        cout<<"No adjustments recorded."<<endl;
+        return;
+    }
+    for(int i=0;i<adjustments.size();i++)
+        adjustments[i].display();
+}
+// ---------- Menus (Person 1) ----------
+void productMenu(){
+    while(true){
+        cout<<endl<<"--- PRODUCTS ---"<<endl;
+        cout<<"1. Add product"<<endl;
+        cout<<"2. Update product"<<endl;
+        cout<<"3. View products"<<endl;
+        cout<<"4. Search product"<<endl;
+        cout<<"0. Back"<<endl;
+        int c=readInt("Choice: ",0,4);
+        if(c==1)
+            runWithRetry(addProductMenu);
+        else if(c==2)
+            runWithRetry(updateProductMenu);
+        else if(c==3)
+            viewProducts();
+        else if(c==4)
+            searchProductMenu();
+        else
+            return;
+    }
+}
+void supplierMenu(){
+    while(true){
+        cout<<endl<<"--- SUPPLIERS ---"<<endl;
+        cout<<"1. Register supplier"<<endl;
+        cout<<"2. Search supplier"<<endl;
+        cout<<"3. Update supplier"<<endl;
+        cout<<"4. Map product to supplier"<<endl;
+        cout<<"5. View suppliers"<<endl;
+        cout<<"0. Back"<<endl;
+        int c=readInt("Choice: ",0,5);
+        if(c==1)
+            runWithRetry(registerSupplierMenu);
+        else if(c==2)
+            searchSupplierMenu();
+        else if(c==3)
+            runWithRetry(updateSupplierMenu);
+        else if(c==4)
+            runWithRetry(mapProductToSupplierMenu);
+        else if(c==5)
+            viewSuppliers();
+        else
+            return;
+    }
+}
+void purchaseMenu(){
+    while(true){
+        cout<<endl<<"--- PURCHASES ---"<<endl;
+        cout<<"1. Create purchase order"<<endl;
+        cout<<"2. Record stock receipt"<<endl;
+        cout<<"3. Cancel purchase"<<endl;
+        cout<<"4. View purchase history"<<endl;
+        cout<<"0. Back"<<endl;
+        int c=readInt("Choice: ",0,4);
+        if(c==1)
+            runWithRetry(createPurchaseOrderMenu);
+        else if(c==2)
+            runWithRetry(recordStockReceiptMenu);
+        else if(c==3)
+            runWithRetry(cancelPurchaseMenu);
+        else if(c==4)
+            viewPurchaseHistory();
+        else
+            return;
+    }
+}
+void adjustmentMenu(){
+    while(true){
+        cout<<endl<<"--- STOCK ADJUSTMENT ---"<<endl;
+        cout<<"1. Adjust stock"<<endl;
+        cout<<"2. View adjustment history"<<endl;
+        cout<<"0. Back"<<endl;
+        int c=readInt("Choice: ",0,2);
+        if(c==1)
+            runWithRetry(adjustStockMenu);
+        else if(c==2)
+            viewAdjustmentHistory();
+        else
+            return;
+    }
+}
+void loadSampleSuppliers(){
+    suppliers.push_back(Supplier(1,"Sharma Traders","9876500001","Chennai"));
+    suppliers.push_back(Supplier(2,"Kumar Wholesale","9876500002","Madurai"));
+}
+// ---------- Save / load: stock files ----------
+// Products go to a BINARY file (products.dat). Everything else goes to text files.
+struct ProductRecord{
+    int id;
+    char name[30];
+    char category[20];
+    double unitPrice;
+    double costPrice;
+    int quantity;
+    int reorderLevel;
+    int supplierID;
+};
+void saveProducts(){
+    ofstream out("products.dat",ios::binary);
+    if(!out)
+        throw runtime_error("Cannot open products.dat for writing");
+    for(int i=0;i<products.size();i++){
+        ProductRecord r;
+        memset(&r,0,sizeof(r));
+        r.id=products[i].getProductID();
+        strncpy(r.name,products[i].getName().c_str(),sizeof(r.name)-1);
+        strncpy(r.category,products[i].getCategory().c_str(),sizeof(r.category)-1);
+        r.unitPrice=products[i].getUnitPrice();
+        r.costPrice=products[i].getCostPrice();
+        r.quantity=products[i].getQuantity();
+        r.reorderLevel=products[i].getReorderLevel();
+        r.supplierID=products[i].getSupplierID();
+        out.write((char*)&r,sizeof(r));
+    }
+    if(!out)
+        throw runtime_error("Error while writing products.dat");
+}
+void loadProducts(){
+    products.clear();
+    ifstream in("products.dat",ios::binary);
+    if(!in){
+        cout<<"Note: products.dat not found (skipped)."<<endl;
+        return;
+    }
+    ProductRecord r;
+    try{
+        while(in.read((char*)&r,sizeof(r))){
+            products.push_back(Product(r.id,r.name,r.category,r.unitPrice,r.costPrice,
+                                       r.quantity,r.reorderLevel,r.supplierID));
+        }
+        if(in.gcount()!=0)
+            throw runtime_error("the file ends in the middle of a record");
+    }
+    catch(exception& e){
+        products.clear();
+        throw runtime_error(string("products.dat is corrupt (")+e.what()+")");
+    }
+}
+void saveSuppliers(){
+    ofstream out("suppliers.txt");
+    if(!out)
+        throw runtime_error("Cannot open suppliers.txt for writing");
+    for(int i=0;i<suppliers.size();i++){
+        out<<suppliers[i].getSupplierID()<<"|"<<suppliers[i].getName()<<"|"
+           <<suppliers[i].getPhone()<<"|"<<suppliers[i].getAddress()<<"\n";
+    }
+    if(!out)
+        throw runtime_error("Error while writing suppliers.txt");
+}
+void loadSuppliers(){
+    suppliers.clear();
+    vector<string> lines;
+    if(!readLines("suppliers.txt",lines))
+        return;
+    try{
+        for(int i=0;i<lines.size();i++){
+            vector<string> f=splitLine(lines[i]);
+            if(f.size()!=4)
+                throw runtime_error("wrong number of fields");
+            suppliers.push_back(Supplier(stoi(f[0]),f[1],f[2],f[3]));
+        }
+    }
+    catch(exception& e){
+        suppliers.clear();
+        throw runtime_error(string("suppliers.txt is corrupt (")+e.what()+")");
+    }
+}
+// purchase line: id|orderDate|expectedDate|receivedDate|supplierID|status|itemCount|pid|qty|cost|...
+void savePurchases(){
+    ofstream out("purchases.txt");
+    if(!out)
+        throw runtime_error("Cannot open purchases.txt for writing");
+    out<<fixed<<setprecision(2);
+    for(int i=0;i<purchases.size();i++){
+        Purchase& p=purchases[i];
+        vector<PurchaseItem>& items=p.getItems();
+        out<<p.getId()<<"|"<<p.getDate()<<"|"<<p.getExpectedDate()<<"|"
+           <<(p.getReceivedDate()==""?"-":p.getReceivedDate())<<"|"
+           <<p.getSupplierID()<<"|"<<p.getStatus()<<"|"<<items.size();
+        for(int j=0;j<items.size();j++){
+            out<<"|"<<items[j].getProductID()<<"|"<<items[j].getQuantity()
+               <<"|"<<items[j].getUnitCost();
+        }
+        out<<"\n";
+    }
+    if(!out)
+        throw runtime_error("Error while writing purchases.txt");
+}
+void loadPurchases(){
+    purchases.clear();
+    vector<string> lines;
+    if(!readLines("purchases.txt",lines))
+        return;
+    try{
+        for(int i=0;i<lines.size();i++){
+            vector<string> f=splitLine(lines[i]);
+            int n=stoi(f.at(6));
+            if(f.size()!=7+3*n)
+                throw runtime_error("wrong number of fields");
+            Purchase po(stoi(f[0]),f[1],f[2],stoi(f[4]));
+            for(int k=0;k<n;k++){
+                po.loadItem(stoi(f[7+3*k]),stoi(f[8+3*k]),stod(f[9+3*k]));
+            }
+            po.setReceivedDate(f[3]=="-"?"":f[3]);
+            po.setStatus(f[5]);
+            purchases.push_back(po);
+        }
+    }
+    catch(exception& e){
+        purchases.clear();
+        throw runtime_error(string("purchases.txt is corrupt (")+e.what()+")");
+    }
+}
+// adjustment line: id|productID|change|reason|date
+void saveAdjustments(){
+    ofstream out("adjustments.txt");
+    if(!out)
+        throw runtime_error("Cannot open adjustments.txt for writing");
+    for(int i=0;i<adjustments.size();i++){
+        out<<adjustments[i].getAdjustmentID()<<"|"<<adjustments[i].getProductID()<<"|"
+           <<adjustments[i].getQuantityChange()<<"|"<<adjustments[i].getReason()<<"|"
+           <<adjustments[i].getDate()<<"\n";
+    }
+    if(!out)
+        throw runtime_error("Error while writing adjustments.txt");
+}
+void loadAdjustments(){
+    adjustments.clear();
+    vector<string> lines;
+    if(!readLines("adjustments.txt",lines))
+        return;
+    try{
+        for(int i=0;i<lines.size();i++){
+            vector<string> f=splitLine(lines[i]);
+            if(f.size()!=5)
+                throw runtime_error("wrong number of fields");
+            adjustments.push_back(StockAdjustment(stoi(f[0]),stoi(f[1]),stoi(f[2]),f[3],f[4]));
+        }
+    }
+    catch(exception& e){
+        adjustments.clear();
+        throw runtime_error(string("adjustments.txt is corrupt (")+e.what()+")");
+    }
+}
+void saveStockData(){
+    saveProducts();
+    saveSuppliers();
+    savePurchases();
+    saveAdjustments();
+}
+void loadStockData(){
+    try{
+        loadProducts();
+    }
+    catch(exception& e){
+        cout<<"Load error: "<<e.what()<<endl;
+    }
+    try{
+        loadSuppliers();
+    }
+    catch(exception& e){
+        cout<<"Load error: "<<e.what()<<endl;
+    }
+    try{
+        loadPurchases();
+    }
+    catch(exception& e){
+        cout<<"Load error: "<<e.what()<<endl;
+    }
+    try{
+        loadAdjustments();
+    }
+    catch(exception& e){
+        cout<<"Load error: "<<e.what()<<endl;
     }
 }
