@@ -6,7 +6,6 @@
 #include <cstdlib>
 #include <stdexcept>
 using namespace std;
-
 class Product{
 private:
     int productID;
@@ -121,16 +120,13 @@ public:
         cout<<endl;
     }
 };
-
 void printProductHeader(){
     cout<<left<<setw(6)<<"ID"<<setw(20)<<"Name"<<setw(14)<<"Category"
         <<right<<setw(9)<<"Price"<<setw(9)<<"Cost"<<setw(7)<<"Qty"
         <<setw(9)<<"Reorder"<<endl;
     cout<<string(74,'-')<<endl;
 }
-
 vector<Product> products;
-
 Product* findProduct(int id){
     for(int i=0;i<products.size();i++){
         if(products[i].getProductID()==id)
@@ -138,7 +134,6 @@ Product* findProduct(int id){
     }
     return NULL;
 }
-
 class Transaction{
 protected:
     int id;
@@ -168,7 +163,6 @@ public:
         cout<<"#"<<id<<"  "<<date<<"  "<<status<<endl;
     }
 };
-
 class Report{
 private:
     string reportType;
@@ -185,7 +179,6 @@ public:
     void generateStockReport();
     void generateProfitReport();
 };
-
 int readInt(string prompt,int minVal,int maxVal){
     int x;
     while(true){
@@ -205,7 +198,6 @@ int readInt(string prompt,int minVal,int maxVal){
         }
     }
 }
-
 double readDouble(string prompt,double minVal,double maxVal){
     double x;
     while(true){
@@ -225,7 +217,6 @@ double readDouble(string prompt,double minVal,double maxVal){
         }
     }
 }
-
 string readString(string prompt){
     string s;
     while(true){
@@ -243,7 +234,6 @@ string readString(string prompt){
         }
     }
 }
-
 bool isValidDate(string d){
     if(d.size()!=10 || d[2]!='-' || d[5]!='-')
         return false;
@@ -258,7 +248,6 @@ bool isValidDate(string d){
     int year=stoi(d.substr(6,4));
     return day>=1 && day<=31 && month>=1 && month<=12 && year>=2000 && year<=2100;
 }
-
 string readDate(string prompt){
     string s;
     while(true){
@@ -270,11 +259,9 @@ string readDate(string prompt){
         cout<<"Error: invalid date. Example: 27-11-2026"<<endl;
     }
 }
-
 int dateKey(string d){
     return stoi(d.substr(6,4))*10000+stoi(d.substr(3,2))*100+stoi(d.substr(0,2));
 }
-
 bool confirm(string prompt){
     string s;
     while(true){
@@ -288,7 +275,6 @@ bool confirm(string prompt){
         cout<<"Error: type y or n."<<endl;
     }
 }
-
 bool isDigits(string s){
     if(s=="")
         return false;
@@ -298,7 +284,6 @@ bool isDigits(string s){
     }
     return true;
 }
-
 void runWithRetry(void (*action)()){
     while(true){
         try{
@@ -312,7 +297,6 @@ void runWithRetry(void (*action)()){
         }
     }
 }
-
 vector<string> splitLine(string line){
     vector<string> parts;
     string part="";
@@ -328,7 +312,6 @@ vector<string> splitLine(string line){
     parts.push_back(part);
     return parts;
 }
-
 bool readLines(string filename,vector<string>& lines){
     ifstream in(filename);
     if(!in){
@@ -342,14 +325,12 @@ bool readLines(string filename,vector<string>& lines){
     }
     return true;
 }
-
 void loadSampleProducts(){
     products.push_back(Product(101,"Pen","Stationery",10,6,50,10,1));
     products.push_back(Product(102,"Notebook","Stationery",45,30,8,10,1));
     products.push_back(Product(103,"Rice 1kg","Grocery",60,48,100,20,2));
     products.push_back(Product(104,"Tea 250g","Grocery",120,95,5,15,2));
 }
-
 class Supplier{
 private:
     int supplierID;
@@ -402,9 +383,7 @@ public:
         cout<<left<<setw(6)<<supplierID<<setw(22)<<name<<setw(14)<<phone<<address<endl;
     }
 };
-
 vector<Supplier> suppliers;
-
 Supplier* findSupplier(int id){
     for(int i=0;i<suppliers.size();i++){
         if(suppliers[i].getsupplierID()==id)
@@ -412,7 +391,6 @@ Supplier* findSupplier(int id){
     }
     return nullptr;
 }
-
 class PurchaseItem{
 private:
     int productID;
@@ -1174,7 +1152,6 @@ void loadStockData(){
         cout<<"Load error: "<<e.what()<<endl;
     }
 }
-
 int main(){
     cout<<"===== SMALL BUSINESS INVENTORY & SALES MANAGEMENT SYSTEM ====="<<endl;
     currentDate=readDate("Enter today's date");
